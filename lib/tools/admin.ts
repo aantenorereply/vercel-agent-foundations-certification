@@ -74,6 +74,8 @@ function shorten(text: string | null | undefined, max = 140): string | null {
  * Stores the full payload in the sandbox. Never throws: a sandbox failure is
  * reported as a note so the data tool can still return what it fetched.
  */
+const PERSONAL_DATA_KEYS = new Set(["customerEmail", "email"]);
+
 async function persistDataset(
   name: string,
   payload: Record<string, unknown>,
@@ -84,7 +86,11 @@ async function persistDataset(
   try {
     await writeSandboxFile(
       dataFile,
-      JSON.stringify({ tool: name, fetchedAt: new Date().toISOString(), ...payload }),
+      JSON.stringify(
+        { tool: name, fetchedAt: new Date().toISOString(), ...payload },
+        // Aggregations never need customer contact data: keep it out of the sandbox.
+        (key, value) => (PERSONAL_DATA_KEYS.has(key) ? undefined : value),
+      ),
     );
     return { dataFile };
   } catch {

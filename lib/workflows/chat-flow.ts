@@ -1,8 +1,10 @@
 import { WorkflowAgent, type ModelCallStreamPart } from "@ai-sdk/workflow";
-import { convertToModelMessages, type UIMessage } from "ai";
+import { convertToModelMessages, isStepCount, type UIMessage } from "ai";
 import { getWritable } from "workflow";
 import { SHOPPING_MODEL } from "@/lib/ai-config";
 import { shoppingTools } from "@/lib/tools/shopping";
+
+const MAX_STEPS = 8;
 
 export const SHOPPING_INSTRUCTIONS = `You are the shopping assistant of Ship It Shop, an online store for developer merchandise.
 
@@ -33,6 +35,8 @@ export async function shoppingChat(messages: UIMessage[]) {
   const result = await agent.stream({
     messages: modelMessages,
     writable: getWritable<ModelCallStreamPart>(),
+    // Bounds cost per turn; a shopping turn needs only a few tool rounds.
+    stopWhen: isStepCount(MAX_STEPS),
   });
 
   return { messages: result.messages };

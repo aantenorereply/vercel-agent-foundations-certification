@@ -32,6 +32,9 @@ export function getAdminSandbox(): Promise<Sandbox> {
     name: sandboxName(),
     persistent: true,
     timeout: sandboxTimeoutMs(),
+    // Computation only: no egress, so fetched store data cannot leave the
+    // sandbox even if a command is crafted from untrusted text.
+    networkPolicy: "deny-all",
   });
 }
 
