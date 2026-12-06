@@ -1,11 +1,7 @@
-export type OrderStatus =
-  | "pending"
-  | "paid"
-  | "shipped"
-  | "delivered"
-  | "cancelled";
-export type ReturnStatus = "pending" | "approved" | "rejected" | "processed";
-export type ReturnDecision = "approved" | "rejected" | null;
+/** Live API order states. Only `fulfilled` orders are eligible for returns. */
+export type OrderStatus = "paid" | "fulfilled" | "cancelled";
+export type ReturnStatus = "pending" | "processing" | "completed";
+export type ReturnDecision = "approved" | "rejected" | "needs_info" | null;
 
 export const CATEGORY_SLUGS = [
   "bottles",
@@ -123,6 +119,8 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** Hydrated by the API at runtime. */
+  product?: Pick<Product, "id" | "name" | "slug" | "images"> | null;
 }
 
 export interface Order {
@@ -226,9 +224,9 @@ export interface Return {
   callback: string | null;
   items: { productId: string; quantity: number }[];
   reason: string;
-  status: "pending" | "approved" | "rejected" | "processed";
+  status: ReturnStatus;
   scheduledFireAt: string;
-  decision: "approved" | "rejected" | null;
+  decision: ReturnDecision;
   refundAmount: number | null;
   notes: string | null;
   createdAt: string;
@@ -238,7 +236,7 @@ export interface Return {
     id: string;
     total: number;
     status: string;
-  };
+  } | null;
 }
 
 export interface RefundPreauthorization {

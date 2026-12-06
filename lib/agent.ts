@@ -10,3 +10,7 @@
  */
 
 export {};
+
+export { shoppingChat, SHOPPING_INSTRUCTIONS } from "./workflows/chat-flow";
+
+export { adminChat } from "./workflows/admin-chat-flow";

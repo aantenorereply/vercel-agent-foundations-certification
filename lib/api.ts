@@ -50,7 +50,7 @@ interface ApiFailure {
   error: ApiError;
 }
 
-interface CreateReturnInput {
+export interface CreateReturnInput {
   orderId: string;
   items: { productId: string; quantity: number }[];
   reason: string;
